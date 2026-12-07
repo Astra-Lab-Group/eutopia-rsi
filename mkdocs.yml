@@ -1,0 +1,33 @@
+site_name: eutopia-rsi
+site_description: Self-improvement — what an instance records, what it decides to change, and the judge.
+repo_url: https://github.com/Astra-Lab-Group/eutopia-rsi
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/brightness-7, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/brightness-4, name: Switch to light mode}
+  features: [navigation.sections, navigation.top, content.code.copy]
+
+nav:
+  - Home:
+      - English: index.md
+      - 中文: index.zh.md
+  - Reference:
+      - Observation and ledger: reference/rsi.md
+      - 观测与账本 (中文): reference/rsi.zh.md
+      - The judge: reference/judge.md
+      - 判官 (中文): reference/judge.zh.md
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true

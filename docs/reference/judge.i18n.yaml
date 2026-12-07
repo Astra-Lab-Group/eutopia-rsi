@@ -1,0 +1,32 @@
+# Bilingual-pair consistency record for judge.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # The judge
+  en: 2dbeb1f492d38441
+  zh: 4479263e0a94b5e3
+/2/2:  # The judge › Scope
+  en: a84126c56c526df2
+  zh: 685c1897c13e2d3d
+/3/3:  # The judge › Why it is a process
+  en: f23a0d005e930b74
+  zh: abad22bae51685f2
+/4/4:  # The judge › Isolation
+  en: 3b6a2578e84eef37
+  zh: ffd54bcf3f84499a
+/5/5:  # The judge › Interface
+  en: badd71e9e239c7fc
+  zh: b0da2178777b1750
+/6/6:  # The judge › Pinning the validation set
+  en: e3dffd0716360d9a
+  zh: 5f11f081a7bf2a4f
+/7/7:  # The judge › Exiting is an answer
+  en: d408c0b3605355fc
+  zh: 7b57f8b5184520f8
+/8/8:  # The judge › Composition
+  en: ccb92d140cc398be
+  zh: 4f7c97996a5848ff
+/9/9:  # The judge › The obligation it carries
+  en: ac96d2d6aa051b04
+  zh: 4a2b9ac27e64cbce

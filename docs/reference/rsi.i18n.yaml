@@ -1,0 +1,32 @@
+# Bilingual-pair consistency record for rsi.md.
+# Keyed by heading POSITION (1-based ordinals), because a translated
+# heading does not share a slug. The trailing comment names the English
+# section, for a reader. Re-record with:
+#   python3 scripts/verify-pairing.py --write
+/1:  # What an instance records, and what it decides to change
+  en: ca3182f2919c00f9
+  zh: 3778fdd190781829
+/2/2:  # What an instance records, and what it decides to change › Scope
+  en: 1aedc149894b6327
+  zh: 7b743b97e3a7783c
+/3/3:  # What an instance records, and what it decides to change › One failure is one observation
+  en: d96960fae6e977af
+  zh: dbaeb52f126a3123
+/4/4:  # What an instance records, and what it decides to change › A segment is a buffer, not the ledger
+  en: 23b8173a8a1b29ac
+  zh: 49a4bb8b5a29e80b
+/5/5:  # What an instance records, and what it decides to change › Three gates, and which one is the design
+  en: 43639c677707bd60
+  zh: c90a0a495e54565e
+/6/6:  # What an instance records, and what it decides to change › What the improvement layer does not do
+  en: 3e88016d403f3adb
+  zh: 0eb33ca725631041
+/7/7:  # What an instance records, and what it decides to change › The four objectives presuppose a run that has not been placed
+  en: 962cabb21ecc4c00
+  zh: d2c94cee879d878b
+/8/8:  # What an instance records, and what it decides to change › Composition
+  en: 243a0fba8f65bd79
+  zh: c974eabac9d4c0b0
+/9/9:  # What an instance records, and what it decides to change › The obligation it carries
+  en: f7385b98527d6be7
+  zh: 3acc9e3b1cc53139
