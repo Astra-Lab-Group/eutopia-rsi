@@ -5,33 +5,35 @@ do a task.
 
 ## What this repository is
 
-Two components, two directions: who reaches an instance, and what the harness carries out
-with. Neither is a policy about what an agent may do — that is permission and approval, in
-the execution layer.
+`eutopia-rsi` — self-improvement: what an instance records, what it decides to change, and
+the judge that decides whether the change is one. Two executables, one address space each:
+the agent-side component and `eutopia-judge`.
 
 The design this implements is [Eutopia's architecture](https://github.com/Astra-Lab-Group/eutopia).
 
 ## Hard rules
 
-1. **`access` owns the whole admission decision.** The account store, the login page, the
-   rate limiter and the locality rule are one component because they answer one question.
-   A rule patched in front of another component's gate makes that gate's own rule
-   unreachable from outside it — which is how a caller-supplied `Host` header came to be
-   trusted.
-2. **Locality comes from the peer address, never from a header.** A caller writes its own
-   headers; it does not write the address it connected from.
-3. **The harness domain is read by the harness alone.** No component that runs on behalf of
-   a model reads `keyring`. An agent that needs a credential asks `tool-credential`.
-4. **Credentials have three domains, and they are paths rather than databases.** A
-   deployment may keep them in one store or in three; a store that does so is warned at
-   load rather than refused, because the choice is the deployment's. What is recommended is
-   separation.
-5. **A store declares what it can do per domain; a component declares what it needs.** The
-   two are checked when the composition loads, so an incapable store fails with both named
-   rather than with an empty value at the moment of the write.
-6. **`master` receives nothing but merges.** Work on `feature/<topic>`, merge into
+1. **The judge is not in the harness's address space.** A rule the proposer promises to
+   respect is not a boundary, and a check the proposer can edit is not a boundary either.
+   The judge's source is installed by the deployer, its credentials differ from the
+   harness's, it shares no file descriptors, and the harness has no write permission on its
+   directory. A writable copy of its source breaks the boundary as completely as a writable
+   original would.
+2. **Exiting is an answer.** An unparseable request does not default to adoption: the judge
+   exits, the harness records the request as failed, and silence is not consent.
+3. **The improvement layer modifies no component.** A change reaches the running system by
+   a commit and a channel pin, never by writing a working tree the layer does not own.
+4. **A segment may be discarded; the ledger may not.** A segment is a runtime buffer. The
+   ledger is the source of truth.
+5. **The second gate is the design.** A signature never seen before has a baseline of zero,
+   so its growth ratio is infinite: a new problem outranks a chronic one.
+6. **Three kinds of change have no run that decides them** — a skill, a project's own
+   settings, and the prompt itself. For those the judge rules on whether the evidence is
+   sufficient, not on whether an effect was achieved. There is no one-shot adoption, and
+   that is the design.
+7. **`master` receives nothing but merges.** Work on `feature/<topic>`, merge into
    `development`, reach `master` through a pull request.
-7. **No private topology in committed content.**
+8. **No private topology in committed content.**
 
 ## Document rules
 
