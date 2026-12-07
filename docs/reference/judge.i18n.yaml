@@ -21,12 +21,15 @@
 /6/6:  # The judge › Pinning the validation set
   en: e3dffd0716360d9a
   zh: 5f11f081a7bf2a4f
-/7/7:  # The judge › Exiting is an answer
+/7/7:  # The judge › What the judge decides depends on the evidence
+  en: 9aa81ece9bfef2d8
+  zh: 01ab77c139f097f5
+/8/8:  # The judge › Exiting is an answer
   en: d408c0b3605355fc
   zh: 7b57f8b5184520f8
-/8/8:  # The judge › Composition
+/9/9:  # The judge › Composition
   en: ccb92d140cc398be
   zh: 4f7c97996a5848ff
-/9/9:  # The judge › The obligation it carries
+/10/10:  # The judge › The obligation it carries
   en: ac96d2d6aa051b04
   zh: 4a2b9ac27e64cbce
