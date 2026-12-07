@@ -69,6 +69,28 @@ digest against the set it holds**, and a mismatch is refused rather than scored.
 scoring logic; changing what counts as passing has the same effect, so that definition is
 pinned too.
 
+## What the judge decides depends on the evidence
+
+A measurement and a review are not the same kind of evidence, and the judge does not treat
+them as one.
+
+| Evidence available | What the judge decides |
+|:--|:--|
+| A measurement — a candidate run against a validation set | Whether the change **achieved** it |
+| No measurement — a skill, a settings file, the prompt | Whether the evidence is **sufficient** |
+
+**Where a measurement exists, the verdict is about the change.** The four objectives are
+compared before and after, and a breach is a reason to reject.
+
+**Where none exists, the verdict is about the evidence.** The judge checks that the change
+is well formed — the skill follows its format, the settings file parses, the sections are
+declared — and that a review stands behind it. It does not ask whether the change made
+anything better, because nothing was measured and nothing outside the change can say so.
+
+**A judge that demanded a measurement here would be demanding something that does not
+exist.** An improvement with no external anchor cannot be scored; it can only be examined
+and then watched in the use that follows, which is why the cycle repeats.
+
 ## Exiting is an answer
 
 An unparseable request does not default to adoption. The judge exits without an answer, the
