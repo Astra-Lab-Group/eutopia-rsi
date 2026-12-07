@@ -80,6 +80,15 @@
 (expect "judge: the validation set is frozen at proposal time"
         (lambda () (not (defined? 'judge-validation-set-editable))))
 
+;;; "None of the three has an external anchor."
+(expect "a change with no external anchor cannot be scored"
+        (lambda () (not (defined? 'rsi-score-external-anchorless))))
+
+;;; "Where none exists, the verdict is about the evidence."
+(expect "with no measurement the judge rules on the evidence, not the effect"
+        (lambda () (and (defined? 'judge-rule-on-evidence)
+                        (not (defined? 'judge-demand-measurement)))))
+
 ;;; --- cross-cutting -----------------------------------------------------
 ;;; "A rule the proposer promises to respect is not a boundary; a check the proposer can
 ;;;  edit is not a boundary either."
@@ -89,5 +98,5 @@
                  '(rsi-promised-rule-is-boundary judge-editable-check-is-boundary))))
 
 (format #t "~%passed: ~a  failed: ~a~%"
-        (- 15 failures) failures)
+        (- 17 failures) failures)
 (exit (if (zero? failures) 0 1))
