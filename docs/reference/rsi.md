@@ -66,6 +66,37 @@ the improvement layer writing to a working tree it does not own.
 process the proposer cannot reach. A rule the proposer promises to respect is not a
 boundary; a check the proposer can edit is not a boundary either.
 
+## What an evaluation can decide, and what it cannot
+
+The four objectives measure an executable candidate by running it. Three kinds of change
+have no executable candidate, and each fails for a different reason:
+
+| Kind | Example | Why no run decides it |
+|:--|:--|:--|
+| A skill | How to create a repository | A one-time action; done correctly it leaves no failure to count |
+| A project's own settings | Where a repository stores its credentials | Every project differs, so there is no shared validation set to run against |
+| The prompt itself | Which sections the assembler arranges | It shapes every request at once, so its effect is diffuse rather than measurable per case |
+
+**None of the three has an external anchor.** A test asserts something written independently
+of the code it tests. These changes have nothing outside themselves to be checked against —
+a model's own judgement of whether a skill reads better is the same class of judgement as
+the change it is judging.
+
+**What is available instead is a programmatic check and a review.** A programmatic check
+answers whether the change is well formed — the skill follows its format, the settings file
+parses, the sections are declared. A review answers whether it is any good. Neither is a
+measurement, and neither produces a number the judge can compare against a baseline.
+
+**So there is no one-shot adoption for these changes, and that is the design rather than a
+gap.** An improvement that cannot be measured once is measured over time: the change is
+made, its form is checked, a person or a model reads it, and the effect is watched in the
+use that follows. The cycle repeats because the first observation is never the whole story.
+
+**The judge's role changes with the evidence.** Where a measurement exists, it decides
+whether the change achieved it. Where none exists, it decides whether the evidence is
+sufficient — that the change is well formed and that a review stands behind it. A judge
+that demanded a measurement here would be demanding something that does not exist.
+
 ## The four objectives presuppose a run that has not been placed
 
 `pass`, `tokens`, `latency-ms` and `violations` are measured by executing the candidate
