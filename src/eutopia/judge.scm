@@ -1,0 +1,71 @@
+;;; judge.scm — the process that decides whether a change really is a change.
+;;;
+;;; The contract is `docs/reference/judge.md`. This module starts the judge and
+;;; states the rule it applies when no measurement exists. How the judge scores
+;;; is the judge's implementation, and the four objectives are computed by a
+;;; run outside this contract.
+
+(define-module (eutopia judge)
+  #:export (judge-start
+            judge-rule-on-evidence))
+
+;;; Close every descriptor this process inherited, keeping only its own
+;;; standard streams. "Own namespace | It does not appear in the harness's
+;;; process list and shares no file descriptors."
+;;;
+;;; `/proc/self/fd` is the honest enumeration, and without it there is none: a
+;;; descriptor that cannot be counted is a descriptor that survives, so the
+;;; judge refuses to start rather than run having kept the harness's.
+(define (close-inherited-descriptors!)
+  (let ((dir (catch #t (lambda () (opendir "/proc/self/fd")) (lambda _ #f))))
+    (unless dir
+      (exit 126))
+    ;; The enumeration is collected before anything is closed: the directory
+    ;; stream has a descriptor of its own, and closing it mid-read ends the
+    ;; read.
+    (let loop ((fds '()))
+      (let ((entry (readdir dir)))
+        (if (eof-object? entry)
+            (begin
+              (closedir dir)
+              (for-each (lambda (fd)
+                          (catch #t
+                            (lambda () (close-fdes fd))
+                            (lambda _ #t)))
+                        fds))
+            (let ((fd (string->number entry)))
+              (loop (if (and fd (> fd 2)) (cons fd fds) fds))))))))
+
+;;; "The judge is a separate process with four properties": own source, own
+;;; credentials, own namespace, one-way channel.
+;;;
+;;; PROGRAM is the judge the deployer installed — its source is not on a path
+;;; this harness loads. The child replaces its image with that program and
+;;; inherits no descriptor of ours; the parent receives a process id and keeps
+;;; the observation channel, which carries requests one way.
+(define (judge-start program . arguments)
+  (let ((pid (primitive-fork)))
+    (if (zero? pid)
+        (begin
+          (close-inherited-descriptors!)
+          (apply execlp program (cons program arguments))
+          ;; execlp returns only when it failed. A judge that cannot be
+          ;; started answers nothing, and silence is not consent.
+          (exit 127))
+        pid)))
+
+;;; "Where none exists, the verdict is about the evidence." The judge checks
+;;; that the change is well formed and that a review stands behind it. It does
+;;; not ask whether the change made anything better, because nothing was
+;;; measured and nothing outside the change can say so.
+;;;
+;;; EVIDENCE is an association list carrying `well-formed?` and `review`. The
+;;; answer is `adopted`, or `rejected` with every breach listed.
+(define (judge-rule-on-evidence evidence)
+  (let* ((well-formed? (and (assq-ref evidence 'well-formed?) #t))
+         (review (assq-ref evidence 'review))
+         (breaches (append (if well-formed? '() '(not-well-formed))
+                           (if review '() '(no-review-stands-behind-it)))))
+    (if (null? breaches)
+        'adopted
+        (cons 'rejected breaches))))
