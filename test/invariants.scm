@@ -10,12 +10,16 @@
 ;;; what is absent rather than pretending to pass.
 
 (use-modules (srfi srfi-1)
-             (srfi srfi-64))
+             (srfi srfi-64)
+             (eutopia rsi)
+             (eutopia judge))
 
 (define failures 0)
+(define passes 0)
 (define (check-that who ok)
   (if ok
-      (format #t "ok   ~a~%" who)
+      (begin (set! passes (+ passes 1))
+             (format #t "ok   ~a~%" who))
       (begin (set! failures (+ failures 1))
              (format #t "FAIL ~a~%" who))))
 
@@ -97,6 +101,64 @@
           (every (lambda (s) (not (defined? s)))
                  '(rsi-promised-rule-is-boundary judge-editable-check-is-boundary))))
 
-(format #t "~%passed: ~a  failed: ~a~%"
-        (- 17 failures) failures)
+;;; --- behaviour the contracts state ---------------------------------------
+;;; rsi.md: "Re-sending the same record does not double-count: the key is the
+;;; record's identity, not a hint."
+(expect "rsi: re-sending a record does not double-count"
+        (lambda ()
+          (let ((ledger (make-ledger)))
+            (and (rsi-record-observation
+                  ledger
+                  (make-observation "key" 1 (make-signature "tool-call"
+                                                            "timeout"
+                                                            "tool:terminal")
+                                    #f #f #f))
+                 (not (rsi-record-observation
+                       ledger
+                       (make-observation "key" 2 (make-signature "tool-call"
+                                                                "timeout"
+                                                                "tool:terminal")
+                                         #f #f #f)))
+                 (= 1 (length (rsi-recorded ledger)))))))
+
+;;; rsi.md: "A segment may be discarded; the ledger may not."
+(expect "rsi: discarding a segment leaves the ledger holding the observation"
+        (lambda ()
+          (let* ((observation (make-observation "kept" 1
+                                                (make-signature "tool-call"
+                                                                "timeout"
+                                                                "tool:terminal")
+                                                #f #f #f))
+                 (ledger (make-ledger))
+                 (segment (make-segment 3600 (list observation) #f)))
+            (rsi-record-observation ledger observation)
+            (and (null? (segment-observations (rsi-segment-discard segment)))
+                 (= 1 (length (rsi-recorded ledger)))))))
+
+;;; judge.md: "Where none exists, the verdict is about the evidence" — well
+;;; formed, with a review standing behind it.
+(expect "judge: well-formed and reviewed is adopted"
+        (lambda ()
+          (eq? 'adopted
+               (judge-rule-on-evidence
+                '((well-formed? . #t) (review . a-reader))))))
+
+;;; judge.md: "An answer is either `adopted`, or `rejected` with every breach
+;;; listed."
+(expect "judge: a missing review is a listed breach, not a silent pass"
+        (lambda ()
+          (equal? '(rejected no-review-stands-behind-it)
+                  (judge-rule-on-evidence '((well-formed? . #t))))))
+
+;;; judge.md: "The judge is a separate process" / "Own namespace | ... shares
+;;; no file descriptors."
+(expect "judge: the judge starts as a process of its own"
+        (lambda ()
+          ;; The program is named, not guessed from `command-line`: inside a
+          ;; script that returns the script itself, which cannot be executed.
+          (let* ((pid (judge-start "/bin/sh" "-c" "exit 0"))
+                 (result (waitpid pid)))
+            (and (integer? pid) (> pid 0) (zero? (cdr result))))))
+
+(format #t "~%passed: ~a  failed: ~a~%" passes failures)
 (exit (if (zero? failures) 0 1))
