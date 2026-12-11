@@ -17,7 +17,9 @@
             rsi-recorded
             make-segment segment?
             segment-hour segment-observations segment-closed?
-            rsi-segment-discard))
+            rsi-segment-discard
+            rsi-growth-ratio
+            rsi-gates))
 
 ;;; "A signature is a triple of stage, category and subject — a stage such as
 ;;; `tool-call`, a category such as `timeout`, a subject such as `tool:terminal`."
@@ -86,3 +88,25 @@
 ;;; buffers and leaves the ledger — the source of truth — untouched.
 (define (rsi-segment-discard segment)
   (make-segment (segment-hour segment) '() #t))
+
+;;; "The second gate is the core of the design. A signature never seen before
+;;; has a baseline of zero, so its growth ratio is infinite: a new problem
+;;; outranks an old one. A failure that always happens is not a regression,
+;;; however often it happens."
+(define (rsi-growth-ratio occurrences baseline)
+  (cond ((zero? baseline) (if (zero? occurrences) 0 +inf.0))
+        (else (/ occurrences baseline))))
+
+;;; "A signature produces a request only when three conditions hold together."
+;;; A refusal means: sporadic (count), chronic rather than new (growth), or
+;;; already being handled (cooldown).
+;;;
+;;; "The gates are configuration. The floors and the cooldown are values of
+;;; `config`; a deployment that wants a request sooner lowers a floor rather
+;;; than replacing this component." CONFIG carries `count-floor`, `growth-floor`
+;;; and the cooldown as values, and there is no flag that turns a gate off.
+(define (rsi-gates config occurrences baseline cooldown-elapsed?)
+  (and (>= occurrences (assq-ref config 'count-floor))
+       (>= (rsi-growth-ratio occurrences baseline)
+           (assq-ref config 'growth-floor))
+       (if cooldown-elapsed? #t #f)))

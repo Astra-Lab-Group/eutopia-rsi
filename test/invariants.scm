@@ -160,5 +160,20 @@
                  (result (waitpid pid)))
             (and (integer? pid) (> pid 0) (zero? (cdr result))))))
 
+;;; rsi.md: "A signature never seen before has a baseline of zero, so its
+;;; growth ratio is infinite: a new problem outranks an old one."
+(expect "rsi: a new signature's growth ratio is infinite"
+        (lambda () (= +inf.0 (rsi-growth-ratio 3 0))))
+
+;;; rsi.md: "The gates are configuration. The floors and the cooldown are
+;;; values of `config`."
+(expect "rsi: the three gates hold together, and each refusal is its own"
+        (lambda ()
+          (let ((config '((count-floor . 5) (growth-floor . 2))))
+            (and (rsi-gates config 6 1 #t)       ; count reached, growth 6, cooled down
+                 (not (rsi-gates config 4 1 #t)) ; sporadic: below the count floor
+                 (not (rsi-gates config 6 4 #t)) ; chronic: growth 1.5, below the floor
+                 (not (rsi-gates config 6 1 #f)))))) ; already being handled
+
 (format #t "~%passed: ~a  failed: ~a~%" passes failures)
 (exit (if (zero? failures) 0 1))
