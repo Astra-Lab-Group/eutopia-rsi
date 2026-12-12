@@ -4,8 +4,8 @@
 # section, for a reader. Re-record with:
 #   python3 scripts/verify-pairing.py --write
 /1:  # What an instance records, and what it decides to change
-  en: ca3182f2919c00f9
-  zh: 3778fdd190781829
+  en: badf4ae77b658e36
+  zh: 3aee08a9063cffb1
 /2/2:  # What an instance records, and what it decides to change › Scope
   en: 1aedc149894b6327
   zh: 7b743b97e3a7783c
