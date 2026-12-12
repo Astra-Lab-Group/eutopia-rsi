@@ -6,6 +6,8 @@
 ;;; run outside this contract.
 
 (define-module (eutopia judge)
+  #:use-module (ice-9 iconv)
+  #:use-module (rnrs bytevectors)
   #:export (judge-start
             judge-rule-on-evidence
             judge-rule-on-measurement
@@ -112,16 +114,17 @@
         'adopted
         (cons 'rejected breaches))))
 
-;;; FNV-1a over the text's characters: stable across runs and machines, which a
-;;; seeded `hash` is not.
+;;; FNV-1a over the text's UTF-8 bytes: stable across runs and machines, and
+;;; reproducible from another language, which a seeded `hash` is not.
 (define (fnv1a text)
-  (let loop ((index 0) (hash 2166136261))
-    (if (= index (string-length text))
-        hash
-        (loop (+ index 1)
-              (modulo (* (logxor hash (char->integer (string-ref text index)))
-                         16777619)
-                      4294967296)))))
+  (let ((bytes (string->bytevector text "UTF-8")))
+    (let loop ((index 0) (hash 2166136261))
+      (if (= index (bytevector-length bytes))
+          hash
+          (loop (+ index 1)
+                (modulo (* (logxor hash (bytevector-u8-ref bytes index))
+                           16777619)
+                        4294967296))))))
 
 ;;; "The request carries the validation set together with its digest." The digest
 ;;; is of the set's own content: `write` is the canonical form, so two sets with
