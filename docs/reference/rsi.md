@@ -44,6 +44,26 @@ triggered it, the change it produced, and the verdict; the observations behind i
 summarised there. A segment is where observations wait until one of them matters — a later
 cycle reads the ledger, not the failures.
 
+## What the ledger holds
+
+An entry records three things: the pattern that triggered it, the change it produced, and
+how that change was judged.
+
+**The trigger** is the signature, how often it appeared, and the request it came from, so a
+reader can tell which failure the entry answers.
+
+**The change** names the component and the version it reached — a commit and a channel pin —
+and what was altered. The ledger records where the change lives; the commit is the diff.
+
+**The evidence** is the validation set together with the digest it was pinned with, and the
+four objectives before and after. Where no run exists, it is the form of the change and the
+review standing behind it instead.
+
+**The verdict** is `adopted` or `rejected`, and a rejection lists every breach.
+
+**An entry is never edited.** A component measured at a later version is a later entry, so
+"how good was this component at that version" is answered by what the ledger already holds.
+
 ## Three gates, and which one is the design
 
 A signature produces a request only when three conditions hold together:

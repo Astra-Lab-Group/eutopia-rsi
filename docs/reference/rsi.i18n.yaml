@@ -15,24 +15,27 @@
 /4/4:  # What an instance records, and what it decides to change › A segment is a buffer, not the ledger
   en: 880a90ae185c2020
   zh: a5b4d3beb2f6a68f
-/5/5:  # What an instance records, and what it decides to change › Three gates, and which one is the design
+/5/5:  # What an instance records, and what it decides to change › What the ledger holds
+  en: edc7c890b2567ed8
+  zh: 2264cd5d5cc60ad2
+/6/6:  # What an instance records, and what it decides to change › Three gates, and which one is the design
   en: 6cf0f614ef5d9557
   zh: e982981ff7e89f28
-/6/6:  # What an instance records, and what it decides to change › What a request carries, and where it goes
+/7/7:  # What an instance records, and what it decides to change › What a request carries, and where it goes
   en: b75643beb7d09e81
   zh: 680a230551a87d04
-/7/7:  # What an instance records, and what it decides to change › What the improvement layer does not do
+/8/8:  # What an instance records, and what it decides to change › What the improvement layer does not do
   en: 1ee0dec589c37aa8
   zh: 2302832fb86ce578
-/8/8:  # What an instance records, and what it decides to change › What an evaluation can decide, and what it cannot
+/9/9:  # What an instance records, and what it decides to change › What an evaluation can decide, and what it cannot
   en: 960fd11364b8321e
   zh: b8af8514ef2a798b
-/9/9:  # What an instance records, and what it decides to change › The four objectives presuppose a run that has not been placed
+/10/10:  # What an instance records, and what it decides to change › The four objectives presuppose a run that has not been placed
   en: 962cabb21ecc4c00
   zh: d2c94cee879d878b
-/10/10:  # What an instance records, and what it decides to change › Composition
+/11/11:  # What an instance records, and what it decides to change › Composition
   en: 243a0fba8f65bd79
   zh: c974eabac9d4c0b0
-/11/11:  # What an instance records, and what it decides to change › The obligation it carries
+/12/12:  # What an instance records, and what it decides to change › The obligation it carries
   en: f7385b98527d6be7
   zh: 3acc9e3b1cc53139

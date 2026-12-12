@@ -17,6 +17,20 @@
             rsi-record-observation
             rsi-recorded
             rsi-segment-discard
+            make-trigger trigger?
+            trigger-signature trigger-count trigger-request-id
+            make-change change?
+            change-component change-version change-summary
+            make-evidence evidence?
+            evidence-validation-set evidence-digest evidence-before
+            evidence-after
+            make-ledger-entry ledger-entry?
+            ledger-entry-id ledger-entry-at ledger-entry-trigger
+            ledger-entry-change ledger-entry-evidence ledger-entry-verdict
+            ledger-entry-breaches
+            make-ledger ledger?
+            rsi-ledger-append
+            rsi-ledger-at
             rsi-growth-ratio
             rsi-gates))
 
@@ -81,6 +95,73 @@
 ;;; buffers and leaves the ledger — which holds conclusions — untouched.
 (define (rsi-segment-discard segment)
   (%make-segment (segment-hour segment) '() #t))
+
+;;; "The trigger is the signature, how often it appeared, and the request it
+;;; came from, so a reader can tell which failure the entry answers."
+(define-record-type <trigger>
+  (make-trigger signature count request-id)
+  trigger?
+  (signature trigger-signature)
+  (count trigger-count)
+  (request-id trigger-request-id))
+
+;;; "The change names the component and the version it reached — a commit and a
+;;; channel pin — and what was altered. The ledger records where the change
+;;; lives; the commit is the diff."
+(define-record-type <change>
+  (make-change component version summary)
+  change?
+  (component change-component)
+  (version change-version)
+  (summary change-summary))
+
+;;; "The evidence is the validation set together with the digest it was pinned
+;;; with, and the four objectives before and after. Where no run exists, it is
+;;; the form of the change and the review standing behind it instead."
+(define-record-type <evidence>
+  (make-evidence validation-set digest before after)
+  evidence?
+  (validation-set evidence-validation-set)
+  (digest evidence-digest)
+  (before evidence-before)
+  (after evidence-after))
+
+;;; "An entry records three things: the pattern that triggered it, the change it
+;;; produced, and how that change was judged." The verdict is `adopted` or
+;;; `rejected`, and a rejection lists every breach.
+(define-record-type <ledger-entry>
+  (make-ledger-entry id at trigger change evidence verdict breaches)
+  ledger-entry?
+  (id ledger-entry-id)
+  (at ledger-entry-at)
+  (trigger ledger-entry-trigger)
+  (change ledger-entry-change)
+  (evidence ledger-entry-evidence)
+  (verdict ledger-entry-verdict)
+  (breaches ledger-entry-breaches))
+
+;;; "An entry is never edited." The ledger is append-only: an entry joins it
+;;; once and is read thereafter. A component measured at a later version is a
+;;; later entry, never a rewrite of this one.
+(define-record-type <ledger>
+  (%make-ledger entries)
+  ledger?
+  (entries ledger-entries set-ledger-entries!))
+
+(define (make-ledger)
+  (%make-ledger '()))
+
+(define (rsi-ledger-append ledger entry)
+  (set-ledger-entries! ledger (cons entry (ledger-entries ledger))))
+
+;;; "How good was this component at that version" — answered by what the ledger
+;;; already holds.
+(define (rsi-ledger-at ledger component version)
+  (filter (lambda (entry)
+            (let ((change (ledger-entry-change entry)))
+              (and (string=? (change-component change) component)
+                   (string=? (change-version change) version))))
+          (ledger-entries ledger)))
 
 ;;; "The second gate is the core of the design. A signature never seen before
 ;;; has a baseline of zero, so its growth ratio is infinite: a new problem
