@@ -5,18 +5,17 @@
 ;;; judge's work and the judge is a separate process.
 
 (define-module (eutopia rsi)
+  #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
-  #:use-module (ice-9 hash-table)
   #:export (make-signature signature?
             signature-stage signature-category signature-subject
             make-observation observation?
             observation-key observation-timestamp observation-signature
             observation-duration observation-session observation-note
-            make-ledger ledger?
-            rsi-record-observation
-            rsi-recorded
             make-segment segment?
             segment-hour segment-observations segment-closed?
+            rsi-record-observation
+            rsi-recorded
             rsi-segment-discard
             rsi-growth-ratio
             rsi-gates))
@@ -43,51 +42,45 @@
   (session observation-session)
   (note observation-note))
 
-;;; The ledger is the source of truth: an append-ordered record of observations
-;;; keyed by their idempotency key.
-(define-record-type <ledger>
-  (%make-ledger table order)
-  ledger?
-  (table ledger-table)
-  (order ledger-order set-ledger-order!))
+;;; "Observations are written per hour, each segment capped by a count; a full
+;;; segment closes and a new one opens."
+;;;
+;;; A segment is where observations wait until one of them matters. The ledger
+;;; holds conclusions, so raw observations live here and nowhere permanent.
+(define-record-type <segment>
+  (%make-segment hour observations closed?)
+  segment?
+  (hour segment-hour)
+  (observations segment-observations set-segment-observations!)
+  (closed? segment-closed?))
 
-(define (make-ledger)
-  (%make-ledger (make-hash-table) '()))
+(define (make-segment hour)
+  (%make-segment hour '() #f))
 
 ;;; "Re-sending the same record does not double-count: the key is the record's
 ;;; identity, not a hint."
 ;;;
-;;; Returns #t when the observation was new, #f when that key was already
-;;; recorded. Re-recording changes nothing: the first record stands.
-(define (rsi-record-observation ledger observation)
-  (let* ((table (ledger-table ledger))
-         (key (observation-key observation)))
-    (if (hash-ref table key)
+;;; Returns #t when the observation was new, #f when that key already stands in
+;;; the segment. Re-recording changes nothing: the first record stands.
+(define (rsi-record-observation segment observation)
+  (let ((key (observation-key observation)))
+    (if (find (lambda (held) (equal? (observation-key held) key))
+              (segment-observations segment))
         #f
         (begin
-          (hash-set! table key observation)
-          (set-ledger-order! ledger (cons key (ledger-order ledger)))
+          (set-segment-observations!
+           segment (cons observation (segment-observations segment)))
           #t))))
 
-;;; Every observation the ledger holds, oldest first.
-(define (rsi-recorded ledger)
-  (map (lambda (key) (hash-ref (ledger-table ledger) key))
-       (reverse (ledger-order ledger))))
-
-;;; "Observations are written per hour, each segment capped by a count; a full
-;;; segment closes and a new one opens."
-(define-record-type <segment>
-  (make-segment hour observations closed?)
-  segment?
-  (hour segment-hour)
-  (observations segment-observations)
-  (closed? segment-closed?))
+;;; Every observation the segment holds, oldest first.
+(define (rsi-recorded segment)
+  (reverse (segment-observations segment)))
 
 ;;; "A segment is a buffer, not the ledger." A segment may be compacted,
 ;;; archived or discarded; the ledger may not. This drops what the segment
-;;; buffers and leaves the ledger — the source of truth — untouched.
+;;; buffers and leaves the ledger — which holds conclusions — untouched.
 (define (rsi-segment-discard segment)
-  (make-segment (segment-hour segment) '() #t))
+  (%make-segment (segment-hour segment) '() #t))
 
 ;;; "The second gate is the core of the design. A signature never seen before
 ;;; has a baseline of zero, so its growth ratio is infinite: a new problem
