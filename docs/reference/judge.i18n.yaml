@@ -4,8 +4,8 @@
 # section, for a reader. Re-record with:
 #   python3 scripts/verify-pairing.py --write
 /1:  # The judge
-  en: 2dbeb1f492d38441
-  zh: 4479263e0a94b5e3
+  en: 3ee69f366bc2510c
+  zh: d00986afc9188f96
 /2/2:  # The judge › Scope
   en: a84126c56c526df2
   zh: 685c1897c13e2d3d

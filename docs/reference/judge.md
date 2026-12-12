@@ -8,7 +8,8 @@ respect is not a boundary; a check the proposer can edit is not a boundary eithe
 boundary that holds against an agent genuinely trying to improve itself is one the proposer
 cannot reach.
 
-`eutopia-judge` is one of the two components this repository ships.
+The judge is the second of the two executables this repository ships; the component is
+`eutopia-rsi`.
 
 ## Scope
 
