@@ -8,7 +8,7 @@ produces a candidate and its evidence and hands them to the judge; it modifies n
 ledger's data shapes; they do not share an address space, because the judge must be
 unreachable from the process that proposes a change.
 
-`eutopia-rsi` is one of the two components this repository ships.
+`eutopia-rsi` is the component this repository ships.
 
 ## Scope
 
