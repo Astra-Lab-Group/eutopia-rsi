@@ -106,34 +106,36 @@
 ;;; record's identity, not a hint."
 (expect "rsi: re-sending a record does not double-count"
         (lambda ()
-          (let ((ledger (make-ledger)))
+          (let ((segment (make-segment 0)))
             (and (rsi-record-observation
-                  ledger
+                  segment
                   (make-observation "key" 1 (make-signature "tool-call"
                                                             "timeout"
                                                             "tool:terminal")
                                     #f #f #f))
                  (not (rsi-record-observation
-                       ledger
+                       segment
                        (make-observation "key" 2 (make-signature "tool-call"
                                                                 "timeout"
                                                                 "tool:terminal")
                                          #f #f #f)))
-                 (= 1 (length (rsi-recorded ledger)))))))
+                 (= 1 (length (rsi-recorded segment)))))))
 
-;;; rsi.md: "A segment may be discarded; the ledger may not."
-(expect "rsi: discarding a segment leaves the ledger holding the observation"
+;;; rsi.md: "A segment may be compacted, archived or discarded. The ledger may
+;;; not." The ledger holds conclusions, so a discarded segment takes only what
+;;; it buffered — observations are what a segment is for.
+(expect "rsi: discarding a segment empties it"
         (lambda ()
-          (let* ((observation (make-observation "kept" 1
-                                                (make-signature "tool-call"
-                                                                "timeout"
-                                                                "tool:terminal")
-                                                #f #f #f))
-                 (ledger (make-ledger))
-                 (segment (make-segment 3600 (list observation) #f)))
-            (rsi-record-observation ledger observation)
-            (and (null? (segment-observations (rsi-segment-discard segment)))
-                 (= 1 (length (rsi-recorded ledger)))))))
+          (let ((segment (make-segment 3600)))
+            (rsi-record-observation segment
+                                    (make-observation "kept" 1
+                                                      (make-signature "tool-call"
+                                                                      "timeout"
+                                                                      "tool:terminal")
+                                                      #f #f #f))
+            (and (not (null? (rsi-recorded segment)))
+                 (null? (segment-observations
+                         (rsi-segment-discard segment)))))))
 
 ;;; judge.md: "Where none exists, the verdict is about the evidence" — well
 ;;; formed, with a review standing behind it.
