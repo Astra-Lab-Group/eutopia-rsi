@@ -230,5 +230,45 @@
 (expect "rsi: an entry is never edited"
         (lambda () (not (defined? 'rsi-ledger-edit))))
 
+;;; --- request production -------------------------------------------------
+;;; rsi.md: "A signature produces a request only when three conditions hold
+;;; together", and the acceptance adds "does not repeat within the cooldown".
+(expect "rsi: a signature crossing the gates produces a request"
+        (lambda ()
+          (let* ((config '((count-floor . 5) (growth-floor . 2) (cooldown-seconds . 3600)))
+                 (cooldown (make-cooldown))
+                 (statistics '((count . 6) (baseline . 1) (first-at . 0)
+                               (last-at . 10) (samples . 3))))
+            (request? (rsi-request-for config cooldown
+                                       (make-signature "tool-call" "timeout"
+                                                       "tool:terminal")
+                                       statistics "agent-a" 100)))))
+
+(expect "rsi: a second request waits for the cooldown"
+        (lambda ()
+          (let* ((config '((count-floor . 5) (growth-floor . 2) (cooldown-seconds . 3600)))
+                 (cooldown (make-cooldown))
+                 (signature (make-signature "tool-call" "timeout" "tool:terminal"))
+                 (statistics '((count . 6) (baseline . 1) (first-at . 0)
+                               (last-at . 10) (samples . 3))))
+            (rsi-request-for config cooldown signature statistics "agent-a" 100)
+            (and (not (rsi-request-for config cooldown signature statistics "agent-a" 200))
+                 (request? (rsi-request-for config cooldown signature statistics
+                                            "agent-a" 3800))))))
+
+;;; rsi.md: "the same request sent twice opens one case, not two" — the id is
+;;; the request's identity.
+(expect "rsi: a request's id is its identity, not a timestamp"
+        (lambda ()
+          (let* ((config '((count-floor . 5) (growth-floor . 2) (cooldown-seconds . 3600)))
+                 (statistics '((count . 6) (baseline . 1) (first-at . 0)
+                               (last-at . 10) (samples . 3)))
+                 (signature (make-signature "tool-call" "timeout" "tool:terminal"))
+                 (first (rsi-request-for config (make-cooldown) signature
+                                         statistics "agent-a" 100))
+                 (second (rsi-request-for config (make-cooldown) signature
+                                          statistics "agent-a" 100)))
+            (equal? (request-id first) (request-id second)))))
+
 (format #t "~%passed: ~a  failed: ~a~%" passes failures)
 (exit (if (zero? failures) 0 1))

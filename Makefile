@@ -34,6 +34,10 @@ invariants:
 	  echo "the contract suite cannot run"; \
 	  exit 1; \
 	fi
+# Guile caches compiled modules under ~/.cache/guile, not beside their source, so
+# removing an in-tree `.go` clears nothing. Touching the importer is what forces
+# it to be compiled again — a stale copy applies a name as a macro it never was.
+	touch test/invariants.scm
 	guile -L src test/invariants.scm
 
 site:

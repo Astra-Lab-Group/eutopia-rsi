@@ -31,6 +31,13 @@
             make-ledger ledger?
             rsi-ledger-append
             rsi-ledger-at
+            make-request request?
+            request-id request-agent request-at request-signature
+            request-count request-baseline request-first-at request-last-at
+            request-samples
+            make-cooldown
+            rsi-cooldown-elapsed?
+            rsi-request-for
             rsi-growth-ratio
             rsi-gates))
 
@@ -184,3 +191,55 @@
        (>= (rsi-growth-ratio occurrences baseline)
            (assq-ref config 'growth-floor))
        (if cooldown-elapsed? #t #f)))
+
+;;; "A request names the signature it came from and the statistics that crossed
+;;; the gates ... and an id that is the request's identity — the same request
+;;; sent twice opens one case, not two."
+(define-record-type <request>
+  (%make-request id agent at signature count baseline first-at last-at samples)
+  request?
+  (id request-id)
+  (agent request-agent)
+  (at request-at)
+  (signature request-signature)
+  (count request-count)
+  (baseline request-baseline)
+  (first-at request-first-at)
+  (last-at request-last-at)
+  (samples request-samples))
+
+;;; The cooldown is per signature: it holds the last time a request was produced
+;;; for one.
+(define (make-cooldown)
+  (make-hash-table))
+
+;;; "The cooldown since the last request for this signature has elapsed."
+(define (rsi-cooldown-elapsed? cooldown signature at seconds)
+  (let ((last (hash-ref cooldown signature)))
+    (or (not last) (>= (- at last) seconds))))
+
+;;; The same signature observed at the same instant is the same case, so the id
+;;; is derived from those rather than from a counter.
+(define (request-id-for agent signature at)
+  (string-append agent ":"
+                 (signature-stage signature) "/"
+                 (signature-category signature) "/"
+                 (signature-subject signature) "@"
+                 (number->string at)))
+
+;;; "A signature produces a request only when three conditions hold together."
+;;; A cooldown that has not elapsed produces nothing: the case is already open.
+(define (rsi-request-for config cooldown signature statistics agent at)
+  (let ((count (assq-ref statistics 'count))
+        (baseline (assq-ref statistics 'baseline))
+        (seconds (assq-ref config 'cooldown-seconds)))
+    (if (rsi-gates config count baseline
+                   (rsi-cooldown-elapsed? cooldown signature at seconds))
+        (begin
+          (hash-set! cooldown signature at)
+          (%make-request (request-id-for agent signature at)
+                         agent at signature count baseline
+                         (assq-ref statistics 'first-at)
+                         (assq-ref statistics 'last-at)
+                         (assq-ref statistics 'samples)))
+        #f)))
