@@ -29,6 +29,10 @@ The judge is a separate process with four properties:
 | Own namespace | It does not appear in the harness's process list and shares no file descriptors |
 | One-way channel | The harness can send observations and read nothing back |
 
+**The judge is started with no environment.** A variable the harness carries is a credential
+it can hand over, so none of them are passed; the program is named by an absolute path, so
+nothing here needs `PATH`.
+
 **The harness has no write permission on the judge's source directory.** The judge's source
 is installed by the deployer and the harness runs as a different user.
 

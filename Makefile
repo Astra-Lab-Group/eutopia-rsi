@@ -13,7 +13,7 @@ docs: pairing contracts
 # The contracts as executable assertions, against the implementation. This is a
 # different question from whether the documents are sound, and it cannot be
 # answered until there is something to run it against.
-contract: invariants
+contract: invariants brake
 
 check: docs contract
 
@@ -39,6 +39,13 @@ invariants:
 # it to be compiled again — a stale copy applies a name as a macro it never was.
 	touch test/invariants.scm
 	guile -L src test/invariants.scm
+
+# The four paths by which the improving process could reach the judge. PLAN §0.2.0
+# makes the brake the reason the project exists, so these assertions run with the
+# contracts, not as an extra.
+brake:
+	touch test/brake.scm
+	guile -L src test/brake.scm
 
 site:
 	mkdocs build --clean --strict
