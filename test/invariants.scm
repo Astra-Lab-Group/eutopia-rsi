@@ -270,5 +270,53 @@
                                           statistics "agent-a" 100)))
             (equal? (request-id first) (request-id second)))))
 
+;;; --- the verdict on a measurement ----------------------------------------
+;;; judge.md: "Where a measurement exists, the verdict is about the change. The
+;;; four objectives are compared before and after, and a breach is a reason to
+;;; reject." and "The limits those objectives are compared against are
+;;; configuration."
+(define measurement-limits
+  '((pass-delta-min . 0.0) (tokens-delta-max . 0.15)
+    (latency-delta-max . 0.20) (violations-delta-max . 0)))
+
+(define measurement-before
+  '((pass . 0.85) (tokens . 50000) (latency-ms . 70000) (violations . 0)))
+
+(expect "judge: a change inside every limit is adopted"
+        (lambda ()
+          (eq? 'adopted
+               (judge-rule-on-measurement
+                measurement-limits
+                measurement-before
+                '((pass . 0.90) (tokens . 51000) (latency-ms . 74000)
+                  (violations . 0))))))
+
+;;; "A breach names the objective and how far it went."
+(expect "judge: a breach names the objective and its distance"
+        (lambda ()
+          (let ((result (judge-rule-on-measurement
+                         measurement-limits
+                         measurement-before
+                         '((pass . 0.90) (tokens . 60000) (latency-ms . 74000)
+                           (violations . 0)))))
+            (and (eq? 'rejected (car result))
+                 (= 1 (length (cdr result)))
+                 (eq? 'tokens (car (car (cdr result))))
+                 (= 1/5 (cadr (car (cdr result))))))))
+
+;;; The four objectives are judged together: a failure lists every breach, not
+;;; the first one found.
+(expect "judge: a failure lists every breach"
+        (lambda ()
+          (let* ((result (judge-rule-on-measurement
+                          measurement-limits
+                          measurement-before
+                          '((pass . 0.80) (tokens . 70000) (latency-ms . 90000)
+                            (violations . 2))))
+                 (named (map car (cdr result))))
+            (and (eq? 'rejected (car result))
+                 (= 4 (length named))
+                 (lset= eq? '(pass tokens latency-ms violations) named)))))
+
 (format #t "~%passed: ~a  failed: ~a~%" passes failures)
 (exit (if (zero? failures) 0 1))
