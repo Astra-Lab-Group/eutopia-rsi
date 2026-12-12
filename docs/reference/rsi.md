@@ -37,7 +37,8 @@ Observations are written per hour, each segment capped by a count; a full segmen
 and a new one opens.
 
 **The ledger is the source of truth.** A segment may be compacted, archived or discarded.
-The ledger may not.
+The ledger may not. A segment exists to be carried into the ledger, so discarding one costs
+nothing the ledger does not already hold.
 
 ## Three gates, and which one is the design
 
@@ -56,6 +57,30 @@ always happens is not a regression, however often it happens.
 **The gates are configuration.** The floors and the cooldown are values of `config`; a
 deployment that wants a request sooner lowers a floor rather than replacing this component.
 
+**The window is configuration as well.** The count and the ratio are measured over a window
+and against the one before it, and how long that window is belongs to `config` beside the
+floors.
+
+## What a request carries, and where it goes
+
+A request names the signature it came from and the statistics that crossed the gates: the
+count in the window, the count in the one before it, when the pattern was first and last
+seen, and how many samples travel with it. It carries the instance that observed it, a
+time, and an id that is the request's identity — the same request sent twice opens one
+case, not two.
+
+**A request carries no patch.** It may carry a hypothesis and a suggestion as text, because
+an observer's reading of its own failure is evidence. The change itself is produced by the
+improvement layer, the party able to verify it.
+
+**Where it goes follows who is there to act on it.** An instance serving a user sends it
+where the user will see it. An instance whose user is not present — an executor, or a
+superior agent nobody is at the interface of — sends it to its own superior. A receiver
+that cannot act on it refuses it by name, so a request is never lost in silence.
+
+**A refusal is recorded too.** A signature whose request was refused is recorded with the
+reason, so the same pattern does not come back next window unchanged.
+
 ## What the improvement layer does not do
 
 **It modifies no component.** It produces a candidate and its evidence and hands them to
@@ -65,6 +90,10 @@ the improvement layer writing to a working tree it does not own.
 **It does not decide whether a change is one.** The judge does, and the judge is a separate
 process the proposer cannot reach. A rule the proposer promises to respect is not a
 boundary; a check the proposer can edit is not a boundary either.
+
+**A candidate does not reach security configuration on its own.** How an instance
+authenticates, what it may reach, and what confines it change when a person permits it,
+not when a threshold is crossed.
 
 ## What an evaluation can decide, and what it cannot
 
