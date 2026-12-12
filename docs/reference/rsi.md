@@ -37,8 +37,12 @@ Observations are written per hour, each segment capped by a count; a full segmen
 and a new one opens.
 
 **The ledger is the source of truth.** A segment may be compacted, archived or discarded.
-The ledger may not. A segment exists to be carried into the ledger, so discarding one costs
-nothing the ledger does not already hold.
+The ledger may not.
+
+**The ledger holds conclusions, not raw observations.** An entry records the pattern that
+triggered it, the change it produced, and the verdict; the observations behind it are
+summarised there. A segment is where observations wait until one of them matters — a later
+cycle reads the ledger, not the failures.
 
 ## Three gates, and which one is the design
 
