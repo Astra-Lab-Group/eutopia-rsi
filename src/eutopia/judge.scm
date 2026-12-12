@@ -49,13 +49,19 @@
 ;;; inherits no descriptor of ours; the parent receives a process id and keeps
 ;;; the observation channel, which carries requests one way.
 (define (judge-start program . arguments)
+  ;; What the harness has buffered must leave it before the fork: a fork copies the buffer,
+  ;; and the copy would leave with the judge — the harness's output arriving twice.
+  (force-output)
   (let ((pid (primitive-fork)))
     (if (zero? pid)
         (begin
           (close-inherited-descriptors!)
-          (apply execlp program (cons program arguments))
-          ;; execlp returns only when it failed. A judge that cannot be
-          ;; started answers nothing, and silence is not consent.
+          ;; Own credentials: the judge inherits no variable of ours. An empty environment
+          ;; is the only one that cannot carry a credential across, and the program is
+          ;; named by an absolute path, so nothing here needs PATH.
+          (apply execle program '() program arguments)
+          ;; execle returns only when it failed. A judge that cannot be started answers
+          ;; nothing, and silence is not consent.
           (exit 127))
         pid)))
 
