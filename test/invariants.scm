@@ -177,5 +177,58 @@
                  (not (rsi-gates config 6 4 #t)) ; chronic: growth 1.5, below the floor
                  (not (rsi-gates config 6 1 #f)))))) ; already being handled
 
+;;; --- the ledger ---------------------------------------------------------
+;;; rsi.md: "An entry records three things: the pattern that triggered it, the
+;;; change it produced, and how that change was judged."
+(expect "rsi: an entry carries its trigger, its change and its verdict"
+        (lambda ()
+          (let ((entry (make-ledger-entry
+                        "entry-1" 1000
+                        (make-trigger (make-signature "tool-call" "timeout"
+                                                      "tool:terminal")
+                                      7 "request-1")
+                        (make-change "eutopia-tools" "abc123" "add a wait")
+                        (make-evidence "validation-1" "deadbeef" #f #f)
+                        'rejected
+                        '(tokens-delta-max))))
+            (and (ledger-entry? entry)
+                 (= 7 (trigger-count (ledger-entry-trigger entry)))
+                 (equal? "eutopia-tools"
+                         (change-component (ledger-entry-change entry)))
+                 (equal? "abc123" (change-version (ledger-entry-change entry)))
+                 (equal? "validation-1"
+                         (evidence-validation-set (ledger-entry-evidence entry)))
+                 (eq? 'rejected (ledger-entry-verdict entry))
+                 (equal? '(tokens-delta-max)
+                         (ledger-entry-breaches entry))))))
+
+;;; rsi.md: "how good was this component at that version" is answered by what
+;;; the ledger already holds.
+(expect "rsi: the ledger answers for one component at one version"
+        (lambda ()
+          (let ((ledger (make-ledger)))
+            (rsi-ledger-append
+             ledger
+             (make-ledger-entry "a" 1 (make-trigger (make-signature "s" "c" "j") 1 "r")
+                                (make-change "eutopia-tools" "abc123" "x")
+                                (make-evidence "v" "d" #f #f) 'adopted '()))
+            (rsi-ledger-append
+             ledger
+             (make-ledger-entry "b" 2 (make-trigger (make-signature "s" "c" "j") 2 "r")
+                                (make-change "eutopia-tools" "def456" "y")
+                                (make-evidence "v" "d" #f #f) 'adopted '()))
+            (rsi-ledger-append
+             ledger
+             (make-ledger-entry "c" 3 (make-trigger (make-signature "s" "c" "j") 3 "r")
+                                (make-change "eutopia-cli" "abc123" "z")
+                                (make-evidence "v" "d" #f #f) 'adopted '()))
+            (let ((found (rsi-ledger-at ledger "eutopia-tools" "abc123")))
+              (and (= 1 (length found))
+                   (eq? 'adopted (ledger-entry-verdict (car found))))))))
+
+;;; rsi.md: "An entry is never edited."
+(expect "rsi: an entry is never edited"
+        (lambda () (not (defined? 'rsi-ledger-edit))))
+
 (format #t "~%passed: ~a  failed: ~a~%" passes failures)
 (exit (if (zero? failures) 0 1))
