@@ -15,13 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs" / "reference"
 
+# The component this repository ships, and the contract documents it carries: its own,
+# and the judge executable's. The judge is an executable of the component, not a second
+# component — the harness repository's `architecture.md` lists one component here.
 COMPONENTS = {
-    "eutopia-rsi": "rsi",
-    "eutopia-judge": "judge",
+    "eutopia-rsi": ("rsi", "judge"),
 }
 
 PROVIDERS = ("spawn", "fork", "acp")
-DOCUMENTS = sorted(COMPONENTS.values())
+DOCUMENTS = sorted(doc for documents in COMPONENTS.values() for doc in documents)
 
 failures: list[str] = []
 passes = 0
@@ -43,12 +45,13 @@ def read(path: Path) -> str:
 
 def test_every_component_has_a_document() -> None:
     missing = []
-    for component, doc in COMPONENTS.items():
-        path = DOCS / f"{doc}.md"
-        if not path.exists():
-            missing.append(f"{component}: no {doc}.md")
-        elif component not in read(path) and component not in read(ROOT / "README.md"):
-            missing.append(f"{component}: named in neither {doc}.md nor README")
+    for component, documents in COMPONENTS.items():
+        for doc in documents:
+            path = DOCS / f"{doc}.md"
+            if not path.exists():
+                missing.append(f"{component}: no {doc}.md")
+            elif component not in read(path) and component not in read(ROOT / "README.md"):
+                missing.append(f"{component}: named in neither {doc}.md nor README")
     check("every component is named in a document", not missing, "; ".join(missing))
 
 
