@@ -7,7 +7,8 @@
 
 (define-module (eutopia judge)
   #:export (judge-start
-            judge-rule-on-evidence))
+            judge-rule-on-evidence
+            judge-rule-on-measurement))
 
 ;;; Close every descriptor this process inherited, keeping only its own
 ;;; standard streams. "Own namespace | It does not appear in the harness's
@@ -66,6 +67,45 @@
          (review (assq-ref evidence 'review))
          (breaches (append (if well-formed? '() '(not-well-formed))
                            (if review '() '(no-review-stands-behind-it)))))
+    (if (null? breaches)
+        'adopted
+        (cons 'rejected breaches))))
+
+;;; A relative move of one objective against itself, which is what the token and
+;;; latency maxima are stated in.
+(define (relative-change before after)
+  (cond ((zero? before) (if (zero? after) 0 +inf.0))
+        (else (/ (- after before) before))))
+
+;;; "Where a measurement exists, the verdict is about the change. The four
+;;; objectives are compared before and after, and a breach is a reason to
+;;; reject."
+;;;
+;;; "The limits those objectives are compared against are configuration. A
+;;; breach names the objective and how far it went." LIMITS carries
+;;; `pass-delta-min`, `tokens-delta-max`, `latency-delta-max` and
+;;; `violations-delta-max`; BEFORE and AFTER carry the four objectives.
+;;;
+;;; The answer is `adopted`, or `rejected` with every breach listed — the
+;;; objectives are judged together, so the list is not cut short at the first.
+(define (judge-rule-on-measurement limits before after)
+  (let* ((pass-delta (- (assq-ref after 'pass) (assq-ref before 'pass)))
+         (tokens-delta (relative-change (assq-ref before 'tokens)
+                                        (assq-ref after 'tokens)))
+         (latency-delta (relative-change (assq-ref before 'latency-ms)
+                                         (assq-ref after 'latency-ms)))
+         (violations-delta (- (assq-ref after 'violations)
+                              (assq-ref before 'violations)))
+         (breaches
+          (append
+           (if (< pass-delta (assq-ref limits 'pass-delta-min))
+               (list (list 'pass pass-delta)) '())
+           (if (> tokens-delta (assq-ref limits 'tokens-delta-max))
+               (list (list 'tokens tokens-delta)) '())
+           (if (> latency-delta (assq-ref limits 'latency-delta-max))
+               (list (list 'latency-ms latency-delta)) '())
+           (if (> violations-delta (assq-ref limits 'violations-delta-max))
+               (list (list 'violations violations-delta)) '()))))
     (if (null? breaches)
         'adopted
         (cons 'rejected breaches))))
