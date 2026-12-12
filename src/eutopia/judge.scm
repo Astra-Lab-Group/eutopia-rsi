@@ -8,7 +8,9 @@
 (define-module (eutopia judge)
   #:export (judge-start
             judge-rule-on-evidence
-            judge-rule-on-measurement))
+            judge-rule-on-measurement
+            validation-digest
+            judge-score))
 
 ;;; Close every descriptor this process inherited, keeping only its own
 ;;; standard streams. "Own namespace | It does not appear in the harness's
@@ -109,3 +111,31 @@
     (if (null? breaches)
         'adopted
         (cons 'rejected breaches))))
+
+;;; FNV-1a over the text's characters: stable across runs and machines, which a
+;;; seeded `hash` is not.
+(define (fnv1a text)
+  (let loop ((index 0) (hash 2166136261))
+    (if (= index (string-length text))
+        hash
+        (loop (+ index 1)
+              (modulo (* (logxor hash (char->integer (string-ref text index)))
+                         16777619)
+                      4294967296)))))
+
+;;; "The request carries the validation set together with its digest." The digest
+;;; is of the set's own content: `write` is the canonical form, so two sets with
+;;; the same content digest alike and an edit does not.
+(define (validation-digest validation-set)
+  (let ((text (call-with-output-string
+               (lambda (port) (write validation-set port)))))
+    (number->string (fnv1a text) 16)))
+
+;;; "The judge checks the digest against the set it holds, and a mismatch is
+;;; refused rather than scored." A refusal is its own answer: it is neither an
+;;; adoption nor a rejection, because nothing was measured against what the
+;;; judge holds.
+(define (judge-score held-validation-set digest limits before after)
+  (if (string=? (validation-digest held-validation-set) digest)
+      (judge-rule-on-measurement limits before after)
+      'refused))

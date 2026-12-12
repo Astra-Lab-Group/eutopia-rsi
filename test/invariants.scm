@@ -318,5 +318,38 @@
                  (= 4 (length named))
                  (lset= eq? '(pass tokens latency-ms violations) named)))))
 
+;;; --- the pinned validation set -------------------------------------------
+;;; judge.md: "The request carries the validation set together with its digest.
+;;; The judge checks the digest against the set it holds, and a mismatch is
+;;; refused rather than scored."
+(define held-validation-set '((case-1 0) (case-2 0)))
+
+(expect "judge: the same validation set has the same digest"
+        (lambda ()
+          (string=? (validation-digest held-validation-set)
+                    (validation-digest (list (car held-validation-set)
+                                             (cadr held-validation-set))))))
+
+;;; "The validation set is frozen at proposal time ... a later edit is detected."
+(expect "judge: an edit to the validation set changes its digest"
+        (lambda ()
+          (not (string=? (validation-digest held-validation-set)
+                         (validation-digest
+                          (append held-validation-set '((case-3 0))))))))
+
+(expect "judge: a digest that disagrees with the held set is refused, not scored"
+        (lambda ()
+          (and (eq? 'refused
+                    (judge-score held-validation-set "not-the-digest"
+                                 measurement-limits measurement-before
+                                 '((pass . 0.90) (tokens . 51000)
+                                   (latency-ms . 74000) (violations . 0))))
+               (eq? 'adopted
+                    (judge-score held-validation-set
+                                 (validation-digest held-validation-set)
+                                 measurement-limits measurement-before
+                                 '((pass . 0.90) (tokens . 51000)
+                                   (latency-ms . 74000) (violations . 0)))))))
+
 (format #t "~%passed: ~a  failed: ~a~%" passes failures)
 (exit (if (zero? failures) 0 1))
