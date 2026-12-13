@@ -13,9 +13,9 @@ docs: pairing contracts
 # The contracts as executable assertions, against the implementation. This is a
 # different question from whether the documents are sound, and it cannot be
 # answered until there is something to run it against.
-contract: invariants
+contract: invariants brake
 
-check: docs contract
+check: docs contract acceptance
 
 # Every bilingual pair was edited together.
 pairing:
@@ -34,7 +34,25 @@ invariants:
 	  echo "the contract suite cannot run"; \
 	  exit 1; \
 	fi
+# Guile caches compiled modules under ~/.cache/guile, not beside their source, so
+# removing an in-tree `.go` clears nothing. Touching the importer is what forces
+# it to be compiled again — a stale copy applies a name as a macro it never was.
+	touch test/invariants.scm
 	guile -L src test/invariants.scm
+
+# The four paths by which the improving process could reach the judge. PLAN §0.2.0
+# makes the brake the reason the project exists, so these assertions run with the
+# contracts, not as an extra.
+brake:
+	touch test/brake.scm
+	guile -L src test/brake.scm
+
+# The milestone's Acceptance block, condition by condition, through the components
+# rather than through a stub. A green suite is not a release: the suite asserts
+# components, this asserts the join.
+acceptance:
+	touch test/acceptance.scm
+	guile -L src test/acceptance.scm
 
 site:
 	mkdocs build --clean --strict

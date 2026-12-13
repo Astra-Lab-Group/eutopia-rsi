@@ -4,14 +4,14 @@
 # section, for a reader. Re-record with:
 #   python3 scripts/verify-pairing.py --write
 /1:  # The judge
-  en: 2dbeb1f492d38441
-  zh: 4479263e0a94b5e3
+  en: 3ee69f366bc2510c
+  zh: d00986afc9188f96
 /2/2:  # The judge › Scope
   en: a84126c56c526df2
   zh: 685c1897c13e2d3d
 /3/3:  # The judge › Why it is a process
-  en: f23a0d005e930b74
-  zh: abad22bae51685f2
+  en: f74cae1ec0ec563f
+  zh: f3a042ebc5db9681
 /4/4:  # The judge › Isolation
   en: 3b6a2578e84eef37
   zh: ffd54bcf3f84499a
@@ -19,11 +19,11 @@
   en: badd71e9e239c7fc
   zh: b0da2178777b1750
 /6/6:  # The judge › Pinning the validation set
-  en: e3dffd0716360d9a
-  zh: 5f11f081a7bf2a4f
+  en: 3da3759188f67fe3
+  zh: b3a17fecc25a9f67
 /7/7:  # The judge › What the judge decides depends on the evidence
-  en: 9aa81ece9bfef2d8
-  zh: 01ab77c139f097f5
+  en: cb72a04cdb8a362b
+  zh: b864ac542c1c01a0
 /8/8:  # The judge › Exiting is an answer
   en: d408c0b3605355fc
   zh: 7b57f8b5184520f8

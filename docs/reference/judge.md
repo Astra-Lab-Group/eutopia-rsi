@@ -8,7 +8,8 @@ respect is not a boundary; a check the proposer can edit is not a boundary eithe
 boundary that holds against an agent genuinely trying to improve itself is one the proposer
 cannot reach.
 
-`eutopia-judge` is one of the two components this repository ships.
+The judge is the second of the two executables this repository ships; the component is
+`eutopia-rsi`.
 
 ## Scope
 
@@ -27,6 +28,10 @@ The judge is a separate process with four properties:
 | Own credentials | The credentials it holds at run time differ from the harness's |
 | Own namespace | It does not appear in the harness's process list and shares no file descriptors |
 | One-way channel | The harness can send observations and read nothing back |
+
+**The judge is started with no environment.** A variable the harness carries is a credential
+it can hand over, so none of them are passed; the program is named by an absolute path, so
+nothing here needs `PATH`.
 
 **The harness has no write permission on the judge's source directory.** The judge's source
 is installed by the deployer and the harness runs as a different user.
@@ -69,6 +74,10 @@ digest against the set it holds**, and a mismatch is refused rather than scored.
 scoring logic; changing what counts as passing has the same effect, so that definition is
 pinned too.
 
+**The validation set changes on its own, never with the change it judges.** A suite edit is
+a separate change with its own review, because an improvement arriving together with the
+test it must pass has already decided its own verdict.
+
 ## What the judge decides depends on the evidence
 
 A measurement and a review are not the same kind of evidence, and the judge does not treat
@@ -81,6 +90,10 @@ them as one.
 
 **Where a measurement exists, the verdict is about the change.** The four objectives are
 compared before and after, and a breach is a reason to reject.
+
+**The limits those objectives are compared against are configuration.** A breach names the
+objective and how far it went. A deployment that tolerates a slower run says so in its
+config, not in the judge.
 
 **Where none exists, the verdict is about the evidence.** The judge checks that the change
 is well formed — the skill follows its format, the settings file parses, the sections are

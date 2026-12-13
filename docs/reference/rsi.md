@@ -8,7 +8,7 @@ produces a candidate and its evidence and hands them to the judge; it modifies n
 ledger's data shapes; they do not share an address space, because the judge must be
 unreachable from the process that proposes a change.
 
-`eutopia-rsi` is one of the two components this repository ships.
+`eutopia-rsi` is the component this repository ships.
 
 ## Scope
 
@@ -39,6 +39,31 @@ and a new one opens.
 **The ledger is the source of truth.** A segment may be compacted, archived or discarded.
 The ledger may not.
 
+**The ledger holds conclusions, not raw observations.** An entry records the pattern that
+triggered it, the change it produced, and the verdict; the observations behind it are
+summarised there. A segment is where observations wait until one of them matters — a later
+cycle reads the ledger, not the failures.
+
+## What the ledger holds
+
+An entry records three things: the pattern that triggered it, the change it produced, and
+how that change was judged.
+
+**The trigger** is the signature, how often it appeared, and the request it came from, so a
+reader can tell which failure the entry answers.
+
+**The change** names the component and the version it reached — a commit and a channel pin —
+and what was altered. The ledger records where the change lives; the commit is the diff.
+
+**The evidence** is the validation set together with the digest it was pinned with, and the
+four objectives before and after. Where no run exists, it is the form of the change and the
+review standing behind it instead.
+
+**The verdict** is `adopted` or `rejected`, and a rejection lists every breach.
+
+**An entry is never edited.** A component measured at a later version is a later entry, so
+"how good was this component at that version" is answered by what the ledger already holds.
+
 ## Three gates, and which one is the design
 
 A signature produces a request only when three conditions hold together:
@@ -56,6 +81,30 @@ always happens is not a regression, however often it happens.
 **The gates are configuration.** The floors and the cooldown are values of `config`; a
 deployment that wants a request sooner lowers a floor rather than replacing this component.
 
+**The window is configuration as well.** The count and the ratio are measured over a window
+and against the one before it, and how long that window is belongs to `config` beside the
+floors.
+
+## What a request carries, and where it goes
+
+A request names the signature it came from and the statistics that crossed the gates: the
+count in the window, the count in the one before it, when the pattern was first and last
+seen, and how many samples travel with it. It carries the instance that observed it, a
+time, and an id that is the request's identity — the same request sent twice opens one
+case, not two.
+
+**A request carries no patch.** It may carry a hypothesis and a suggestion as text, because
+an observer's reading of its own failure is evidence. The change itself is produced by the
+improvement layer, the party able to verify it.
+
+**Where it goes follows who is there to act on it.** An instance serving a user sends it
+where the user will see it. An instance whose user is not present — an executor, or a
+superior agent nobody is at the interface of — sends it to its own superior. A receiver
+that cannot act on it refuses it by name, so a request is never lost in silence.
+
+**A refusal is recorded too.** A signature whose request was refused is recorded with the
+reason, so the same pattern does not come back next window unchanged.
+
 ## What the improvement layer does not do
 
 **It modifies no component.** It produces a candidate and its evidence and hands them to
@@ -65,6 +114,10 @@ the improvement layer writing to a working tree it does not own.
 **It does not decide whether a change is one.** The judge does, and the judge is a separate
 process the proposer cannot reach. A rule the proposer promises to respect is not a
 boundary; a check the proposer can edit is not a boundary either.
+
+**A candidate does not reach security configuration on its own.** How an instance
+authenticates, what it may reach, and what confines it change when a person permits it,
+not when a threshold is crossed.
 
 ## What an evaluation can decide, and what it cannot
 
