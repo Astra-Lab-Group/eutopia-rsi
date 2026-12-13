@@ -39,7 +39,9 @@
             rsi-cooldown-elapsed?
             rsi-request-for
             rsi-growth-ratio
-            rsi-gates))
+            rsi-gates
+            ;; the component protocol, from docs/reference/assembly.md
+            component-provides component-version rsi-service rsi-effect-body))
 
 ;;; "A signature is a triple of stage, category and subject — a stage such as
 ;;; `tool-call`, a category such as `timeout`, a subject such as `tool:terminal`."
@@ -243,3 +245,41 @@
                          (assq-ref statistics 'last-at)
                          (assq-ref statistics 'samples)))
         #f)))
+
+;;; ---------------------------------------------------------------------------
+;;; The component
+;;; ---------------------------------------------------------------------------
+;;;
+;;; assembly.md: "every module that provides components exports what it provides". This
+;;; component publishes the operations the loop calls; it decides nothing about whether a
+;;; change is one — that is the judge's work, and the judge is a separate process.
+
+(define (component-provides) '(eutopia-rsi))
+(define (component-version) "0.2.0")
+
+(define (rsi-service)
+  "What a consumer of this component may call. The operations are the ones the loop and the
+ledger need; nothing here opens a file or starts a process."
+  (list 'service
+        (cons 'record rsi-record-observation)
+        (cons 'recorded rsi-recorded)
+        (cons 'request-for rsi-request-for)
+        (cons 'gates rsi-gates)
+        (cons 'cooldown-elapsed? rsi-cooldown-elapsed?)
+        (cons 'ledger-append rsi-ledger-append)
+        (cons 'ledger-at rsi-ledger-at)))
+
+;; The context is reached by name, not by import: this module is loaded into a harness that
+;; already carries cordis, and a compile-time import would make every repository that tests
+;; rsi carry the harness too.
+(define (provide-into-context! ctx key value)
+  (let ((module (resolve-module '(eutopia cordis) #:ensure #f)))
+    (unless module
+      (error "rsi: no (eutopia cordis) to provide into"))
+    ((module-ref module 'ctx-provide) ctx key value)))
+
+(define (rsi-effect-body ctx config)
+  "The component's effect body. The improvement machinery holds no configuration of its own:
+  the thresholds are the deployment's, and they arrive per call."
+  (provide-into-context! ctx 'eutopia-rsi (rsi-service))
+  (list 'provided 'eutopia-rsi))
