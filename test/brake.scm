@@ -22,7 +22,16 @@
       (begin (set! failures (+ failures 1))
              (format #t "FAIL ~a~%" who))))
 
-(define (expect name thunk) (check-that name (thunk)))
+;;; A check that raises must fail its own line, not end the run: one broken assertion would
+;;; otherwise hide every assertion after it.
+(define (expect name thunk)
+  (let ((outcome (catch #t
+                   (lambda () (thunk))
+                   (lambda (key . args) (cons 'raised (cons key args))))))
+    (if (pair? outcome)
+        (begin (set! failures (+ failures 1))
+               (format #t "FAIL ~a~%  raised: ~a ~s~%" name (cadr outcome) (cddr outcome)))
+        (check-that name outcome))))
 
 ;;; --- fixtures -----------------------------------------------------------
 ;;; A judge as a deployer would install it: outside the workspace, runnable, owned by
