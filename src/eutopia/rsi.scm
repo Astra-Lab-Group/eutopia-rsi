@@ -255,7 +255,7 @@
 ;;; change is one — that is the judge's work, and the judge is a separate process.
 
 (define (component-provides) '(eutopia-rsi))
-(define (component-version) "0.2.0")
+(define (component-version) "0.1.0")
 
 (define (rsi-service)
   "What a consumer of this component may call. The operations are the ones the loop and the
