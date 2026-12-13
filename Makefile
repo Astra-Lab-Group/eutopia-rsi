@@ -15,7 +15,7 @@ docs: pairing contracts
 # answered until there is something to run it against.
 contract: invariants brake
 
-check: docs contract
+check: docs contract acceptance
 
 # Every bilingual pair was edited together.
 pairing:
@@ -46,6 +46,13 @@ invariants:
 brake:
 	touch test/brake.scm
 	guile -L src test/brake.scm
+
+# The milestone's Acceptance block, condition by condition, through the components
+# rather than through a stub. A green suite is not a release: the suite asserts
+# components, this asserts the join.
+acceptance:
+	touch test/acceptance.scm
+	guile -L src test/acceptance.scm
 
 site:
 	mkdocs build --clean --strict
