@@ -1,5 +1,6 @@
 site_name: eutopia-rsi
 site_description: Self-improvement — what an instance records, what it decides to change, and the judge.
+site_url: https://astra-lab-group.github.io/eutopia-rsi/
 repo_url: https://github.com/Astra-Lab-Group/eutopia-rsi
 
 theme:
